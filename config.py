@@ -36,7 +36,7 @@ HEROKU_API_KEY = getenv("HRKU-AARNPF4mHn8lHcYoTTAIDsc7jVE1i3S-achfKqLKnT8g_____w
 
 UPSTREAM_REPO = getenv(
     "UPSTREAM_REPO",
-    "https://github.com/vk0908/zyllamusicbot",
+    "https://github.com/ZXCVBNMASDFGHJKLQWERTYUIOP0786/ZallyMusicBot",
 )
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv(
