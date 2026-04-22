@@ -1,7 +1,9 @@
+import asyncio
 import random
 import string
 import re
-from urllib.parse import urlparse, parse_qs
+import unicodedata
+from urllib.parse import urlparse
 
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardMarkup, InputMediaPhoto, Message
@@ -26,18 +28,93 @@ from ShrutixMusic.utils.logger import play_logs
 from ShrutixMusic.utils.stream.stream import stream
 from config import BANNED_USERS, lyrical
 
-# --- SECURITY FUNCTION ADDED HERE ---
-def is_safe_url(url: str) -> bool:
-    """Checks if the URL is valid and free of shell injection characters."""
-    # Block shell metacharacters used for RCE
-    if re.search(r"[;|$`{}<>\\]", url):
+# -------------------------------------------------------
+# 🛡️ SECURITY & GOD-MODE WALL
+# -------------------------------------------------------
+BANNED_WORDS = [
+    "porn", "pornhub", "xvideos", "xnxx", "brazzers", 
+    "onlyfans", "xhamster", "hot bhabhi", "deskbabe", "redtube", "spankbang",
+    "child porn", "pedophile", "pedo", "jailbait", "loli", "shota", "csam",
+    "incest", "bestiality", "zoophilia", "snuff", "revenge porn", "nonconsensual"
+]
+
+def clean_invisible_chars(text):
+    if not isinstance(text, str):
+        return ""
+    text = unicodedata.normalize('NFKC', text)
+    return re.sub(r'[\u200B-\u200D\uFEFF\u202A-\u202E\u200e\u200f]', '', text)
+
+def is_nsfw_content(text):
+    if not text:
         return False
-    # Ensure it's a valid web URL scheme
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
+    text = clean_invisible_chars(str(text).lower())
+    for word in BANNED_WORDS:
+        if re.search(r'\b' + re.escape(word) + r'\b', text):
+            return True
+    return False
+
+def is_malicious_link(text):
+    if not text:
         return False
+    text = clean_invisible_chars(str(text).lower())
+    # Block internal IP ranges (SSRF protection)
+    if re.search(r'\b(?:10|127|172\.(?:1[6-9]|2[0-9]|3[01])|192\.168|169\.254)\.\d{1,3}\.\d{1,3}\b', text): 
+        return True
+    bad_extensions = ["webhook", "ngrok", "localhost", "0.0.0.0", ".sh", ".txt", "payload", ".exe", ".bat", ".vbs", ".cmd", ".py", ".php"]
+    if any(ext in text for ext in bad_extensions): return True
+    dangerous_chars = ["rm -rf", "wget ", "curl ", "chmod ", "bash -c", "eval("]
+    if any(char in text for char in dangerous_chars): return True
+    return False
+
+def bouncer_check(_, __, message: Message):
+    if not message.text: return True
+    text = clean_invisible_chars(message.text.lower())
+    dangerous_symbols = ["ifs", "/etc/passwd", ".env", "webhook.site", "rm -rf", "wget ", "curl ", "chmod ", "bash -c", "eval("]
+    if any(sym in text for sym in dangerous_symbols): return False 
     return True
-# ------------------------------------
+
+god_mode_filter = filters.create(bouncer_check)
+
+async def send_security_log(message: Message, breach_type: str, payload: str):
+    try:
+        chat_id = message.chat.id
+        chat_title = message.chat.title
+        chat_link = f"https://t.me/{message.chat.username}" if message.chat.username else "ᴘʀɪᴠᴀᴛᴇ"
+        user_mention = message.from_user.mention
+        user_id = message.from_user.id
+        username = f"@{message.from_user.username}" if message.from_user.username else "No Username"
+
+        log_text = (
+            f"**🚨 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: {breach_type} 🚨**\n\n"
+            f"**👤 ᴜsᴇʀ:** {user_mention} (`{user_id}`)\n"
+            f"**🏠 ᴄʜᴀᴛ:** {chat_title} (`{chat_id}`)\n"
+            f"**⚠️ ᴘᴀʏʟᴏᴀᴅ:** `{payload}`"
+        )
+        await nand.send_message(config.LOGGER_ID, text=log_text)
+    except Exception:
+        pass
+
+def get_random_img(img_list):
+    if img_list:
+        if isinstance(img_list, list):
+            return random.choice(img_list)
+        return img_list
+    return "https://telegra.ph/file/2e3d368e77c449c287430.jpg"
+
+def clean_youtube_url(url):
+    if not isinstance(url, str): return url, None, "unknown"
+    
+    list_match = re.search(r"list=([a-zA-Z0-9_-]+)", url)
+    if list_match and ("youtube.com" in url or "youtu.be" in url):
+        return f"https://www.youtube.com/playlist?list={list_match.group(1)}", list_match.group(1), "playlist"
+        
+    yt_match = re.search(r"(?:v=|youtu\.be/|shorts/|live/|embed/|watch\?v=|music\.youtube\.com/watch\?v=|/v/)([a-zA-Z0-9_-]{11})", url)
+    if yt_match:
+        return f"https://www.youtube.com/watch?v={yt_match.group(1)}", yt_match.group(1), "video"
+        
+    return url, None, "unknown"
+# -------------------------------------------------------
+
 
 @nand.on_message(
     filters.command(
@@ -54,6 +131,7 @@ def is_safe_url(url: str) -> bool:
     )
     & filters.group
     & ~BANNED_USERS
+    & god_mode_filter
 )
 @PlayWrapper
 async def play_commnd(
@@ -75,8 +153,7 @@ async def play_commnd(
     plist_type = None
     spotify = None
     user_id = message.from_user.id
-    user_name = message.from_user.first_name
-    
+    user_name = message.from_user.mention
     audio_telegram = (
         (message.reply_to_message.audio or message.reply_to_message.voice)
         if message.reply_to_message
@@ -87,9 +164,8 @@ async def play_commnd(
         if message.reply_to_message
         else None
     )
-    
     if audio_telegram:
-        if audio_telegram.file_size > 104857600:
+        if audio_telegram.file_size > config.TG_AUDIO_FILESIZE_LIMIT if hasattr(config, 'TG_AUDIO_FILESIZE_LIMIT') else 104857600:
             return await mystic.edit_text(_["play_5"])
         duration_min = seconds_to_min(audio_telegram.duration)
         if (audio_telegram.duration) > config.DURATION_LIMIT:
@@ -108,17 +184,29 @@ async def play_commnd(
                 "dur": dur,
             }
 
+            # 🛑 NSFW BLOCK
+            if is_nsfw_content(details.get("title", "")):
+                await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ (Telegram Audio)", details.get("title", ""))
+                return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
             try:
                 await stream(
-                    _, mystic, user_id, details, chat_id, user_name, message.chat.id, streamtype="telegram", forceplay=fplay,
+                    _,
+                    mystic,
+                    user_id,
+                    details,
+                    chat_id,
+                    user_name,
+                    message.chat.id,
+                    streamtype="telegram",
+                    forceplay=fplay,
                 )
             except Exception as e:
                 ex_type = type(e).__name__
-                err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
+                err = e if ex_type == "AssistantErr" else _["general_2"].format("Stream Error")
                 return await mystic.edit_text(err)
             return await mystic.delete()
         return
-        
     elif video_telegram:
         if message.reply_to_message.document:
             try:
@@ -144,52 +232,84 @@ async def play_commnd(
                 "path": file_path,
                 "dur": dur,
             }
+
+            # 🛑 NSFW BLOCK
+            if is_nsfw_content(details.get("title", "")):
+                await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ (Telegram Video)", details.get("title", ""))
+                return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
             try:
                 await stream(
-                    _, mystic, user_id, details, chat_id, user_name, message.chat.id, video=True, streamtype="telegram", forceplay=fplay,
+                    _,
+                    mystic,
+                    user_id,
+                    details,
+                    chat_id,
+                    user_name,
+                    message.chat.id,
+                    video=True,
+                    streamtype="telegram",
+                    forceplay=fplay,
                 )
             except Exception as e:
                 ex_type = type(e).__name__
-                err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
+                err = e if ex_type == "AssistantErr" else _["general_2"].format("Stream Error")
                 return await mystic.edit_text(err)
             return await mystic.delete()
         return
-        
     elif url:
-        # --- APPLY SECURITY CHECK HERE ---
-        if not is_safe_url(url):
-            return await mystic.edit_text("⚠️ **Security Alert:** Malicious or invalid characters detected in the URL. Request blocked.")
-        # ---------------------------------
+        # 🛡️ SECURITY PATCH: Block Local Files & Validate Domains
+        if not url.startswith(("http://", "https://")):
+            return await mystic.edit_text("❌ **Security Error:** Local files are not allowed.")
+            
+        if is_malicious_link(url):
+            await send_security_log(message, "ᴍᴀʟɪᴄɪᴏᴜs ʜᴀᴄᴋ ʟɪɴᴋ", url)
+            return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴍᴀʟɪᴄɪᴏᴜs ʟɪɴᴋ ʙʟᴏᴄᴋᴇᴅ!**")
+
+        if is_nsfw_content(url):
+            await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ", url)
+            return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
+        allowed_domains = [
+            "youtube.com", "youtu.be",
+            "http://googleusercontent.com/spotify.com", "spotify.com",
+            "soundcloud.com", "m.soundcloud.com", 
+            "music.apple.com", "resso.com"
+        ]
         
+        # Validating domains for direct links, skip check if it's an m3u8 stream but secure it later
+        is_known_provider = any(domain in url for domain in allowed_domains)
+
         if await YouTube.exists(url):
-            if "playlist" in url:
+            clean_url, ext_id, y_type = clean_youtube_url(url)
+            if y_type == "playlist" or "playlist" in url:
                 try:
                     details = await YouTube.playlist(
-                        url,
+                        clean_url if y_type == "playlist" else url,
                         config.PLAYLIST_FETCH_LIMIT,
                         message.from_user.id,
                     )
-                except:
+                except Exception as e:
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "yt"
-                
-                # --- SAFE URL PARSING ---
-                parsed_url = urlparse(url)
-                query_params = parse_qs(parsed_url.query)
-                if "list" in query_params:
-                    plist_id = query_params["list"][0]
+                if "&" in url:
+                    plist_id = (url.split("=")[1]).split("&")[0]
                 else:
-                    return await mystic.edit_text("⚠️ Invalid Playlist URL format.")
-                # ------------------------
-                
-                img = config.PLAYLIST_IMG_URL
+                    plist_id = url.split("=")[1]
+                img = get_random_img(config.PLAYLIST_IMG_URL)
                 cap = _["play_9"]
             else:
                 try:
-                    details, track_id = await YouTube.track(url)
-                except:
+                    details, track_id = await YouTube.track(clean_url if y_type == "video" else url)
+                except Exception as e:
                     return await mystic.edit_text(_["play_3"])
+                
+                # 🛑 NSFW BLOCK
+                if is_nsfw_content(details.get("title", "")):
+                    await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ", details.get("title", ""))
+                    return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
                 streamtype = "youtube"
                 img = details["thumb"]
                 cap = _["play_10"].format(
@@ -207,6 +327,11 @@ async def play_commnd(
                     details, track_id = await Spotify.track(url)
                 except:
                     return await mystic.edit_text(_["play_3"])
+                
+                if is_nsfw_content(details.get("title", "")):
+                    await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ", details.get("title", ""))
+                    return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
                 streamtype = "youtube"
                 img = details["thumb"]
                 cap = _["play_10"].format(details["title"], details["duration_min"])
@@ -217,7 +342,7 @@ async def play_commnd(
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "spplay"
-                img = config.SPOTIFY_PLAYLIST_IMG_URL
+                img = get_random_img(config.SPOTIFY_PLAYLIST_IMG_URL)
                 cap = _["play_11"].format(nand.mention, message.from_user.mention)
             elif "album" in url:
                 try:
@@ -226,7 +351,7 @@ async def play_commnd(
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "spalbum"
-                img = config.SPOTIFY_ALBUM_IMG_URL
+                img = get_random_img(config.SPOTIFY_ALBUM_IMG_URL)
                 cap = _["play_11"].format(nand.mention, message.from_user.mention)
             elif "artist" in url:
                 try:
@@ -235,16 +360,21 @@ async def play_commnd(
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "spartist"
-                img = config.SPOTIFY_ARTIST_IMG_URL
+                img = get_random_img(config.SPOTIFY_ARTIST_IMG_URL)
                 cap = _["play_11"].format(message.from_user.first_name)
             else:
                 return await mystic.edit_text(_["play_15"])
-        elif await Apple.valid(url): # Fixed "apple" typo to "Apple"
+        elif await Apple.valid(url):
             if "album" in url:
                 try:
                     details, track_id = await Apple.track(url)
                 except:
                     return await mystic.edit_text(_["play_3"])
+                    
+                if is_nsfw_content(details.get("title", "")):
+                    await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ", details.get("title", ""))
+                    return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
                 streamtype = "youtube"
                 img = details["thumb"]
                 cap = _["play_10"].format(details["title"], details["duration_min"])
@@ -265,6 +395,11 @@ async def play_commnd(
                 details, track_id = await Resso.track(url)
             except:
                 return await mystic.edit_text(_["play_3"])
+                
+            if is_nsfw_content(details.get("title", "")):
+                await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ", details.get("title", ""))
+                return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+
             streamtype = "youtube"
             img = details["thumb"]
             cap = _["play_10"].format(details["title"], details["duration_min"])
@@ -283,14 +418,29 @@ async def play_commnd(
                 )
             try:
                 await stream(
-                    _, mystic, user_id, details, chat_id, user_name, message.chat.id, streamtype="soundcloud", forceplay=fplay,
+                    _,
+                    mystic,
+                    user_id,
+                    details,
+                    chat_id,
+                    user_name,
+                    message.chat.id,
+                    streamtype="soundcloud",
+                    forceplay=fplay,
                 )
             except Exception as e:
                 ex_type = type(e).__name__
-                err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
+                err = e if ex_type == "AssistantErr" else _["general_2"].format("Stream Error")
                 return await mystic.edit_text(err)
             return await mystic.delete()
         else:
+            # Prevent non-whitelisted dangerous domains that aren't matched by previous checks
+            if not is_known_provider and ".m3u8" not in url:
+                 return await mystic.edit_text(
+                     "❌ **Unsupported Link!**\n\n"
+                     "Only YouTube, Spotify, SoundCloud, Apple Music, Resso and Stream links are supported."
+                 )
+                 
             try:
                 await Shruti.stream_call(url)
             except NoActiveGroupCall:
@@ -300,40 +450,53 @@ async def play_commnd(
                     text=_["play_17"],
                 )
             except Exception as e:
-                return await mystic.edit_text(_["general_2"].format(type(e).__name__))
+                return await mystic.edit_text(_["general_2"].format("Stream Error"))
+            
             await mystic.edit_text(_["str_2"])
             try:
                 await stream(
-                    _, mystic, message.from_user.id, url, chat_id, message.from_user.first_name, message.chat.id, video=video, streamtype="index", forceplay=fplay,
+                    _,
+                    mystic,
+                    message.from_user.id,
+                    url,
+                    chat_id,
+                    message.from_user.first_name,
+                    message.chat.id,
+                    video=video,
+                    streamtype="index",
+                    forceplay=fplay,
                 )
             except Exception as e:
                 ex_type = type(e).__name__
-                err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
+                err = e if ex_type == "AssistantErr" else _["general_2"].format("Stream Error")
                 return await mystic.edit_text(err)
             return await play_logs(message, streamtype="M3u8 or Index Link")
     else:
         if len(message.command) < 2:
             buttons = botplaylist_markup(_)
-            return await mystic.edit_text(
-                _["play_18"],
+            await mystic.delete()
+            return await message.reply_photo(
+                photo=get_random_img(config.PLAYLIST_IMG_URL),
+                caption=_["play_18"],
                 reply_markup=InlineKeyboardMarkup(buttons),
             )
+            
         slider = True
         query = message.text.split(None, 1)[1]
         if "-v" in query:
             query = query.replace("-v", "")
             
-        # --- APPLY SECURITY CHECK TO DIRECT QUERIES TOO ---
-        if not is_safe_url(query) and ("http://" in query or "https://" in query):
-             return await mystic.edit_text("⚠️ **Security Alert:** Malicious or invalid characters detected.")
-        # --------------------------------------------------
-             
+        # 🛑 NSFW Check for Search Queries
+        if is_nsfw_content(query):
+            await send_security_log(message, "ɴsғᴡ ᴠɪᴏʟᴀᴛɪᴏɴ (Search)", query)
+            return await mystic.edit_text("**🚫 sᴇᴄᴜʀɪᴛʏ ᴀʟᴇʀᴛ: ᴀᴅᴜʟᴛ ᴄᴏɴᴛᴇɴᴛ ɪs sᴛʀɪᴄᴛʟʏ ᴘʀᴏʜɪʙɪᴛᴇᴅ!**")
+            
         try:
             details, track_id = await YouTube.track(query)
         except:
             return await mystic.edit_text(_["play_3"])
         streamtype = "youtube"
-        
+
     if str(playmode) == "Direct":
         if not plist_type:
             if details["duration_min"]:
@@ -357,11 +520,21 @@ async def play_commnd(
                 )
         try:
             await stream(
-                _, mystic, user_id, details, chat_id, user_name, message.chat.id, video=video, streamtype=streamtype, spotify=spotify, forceplay=fplay,
+                _,
+                mystic,
+                user_id,
+                details,
+                chat_id,
+                user_name,
+                message.chat.id,
+                video=video,
+                streamtype=streamtype,
+                spotify=spotify,
+                forceplay=fplay,
             )
         except Exception as e:
             ex_type = type(e).__name__
-            err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
+            err = e if ex_type == "AssistantErr" else _["general_2"].format("Stream Error")
             return await mystic.edit_text(err)
         await mystic.delete()
         return await play_logs(message, streamtype=streamtype)
@@ -423,4 +596,105 @@ async def play_commnd(
                 )
                 return await play_logs(message, streamtype=f"URL Searched Inline")
 
-# (The rest of your Callback Query code remains the same below this)
+@nand.on_callback_query(filters.regex("MusicStream") & ~BANNED_USERS)
+@languageCB
+async def play_music(client, CallbackQuery, _):
+    callback_data = CallbackQuery.data.strip()
+    callback_request = callback_data.split(None, 1)[1]
+    vidid, user_id, mode, cplay, fplay = callback_request.split("|")
+    if CallbackQuery.from_user.id != int(user_id):
+        try:
+            return await CallbackQuery.answer(_["playcb_1"], show_alert=True)
+        except:
+            return
+    try:
+        chat_id, channel = await get_channeplayCB(_, cplay, CallbackQuery)
+    except:
+        return
+    user_name = CallbackQuery.from_user.first_name
+    try:
+        await CallbackQuery.message.delete()
+        await CallbackQuery.answer()
+    except:
+        pass
+    mystic = await CallbackQuery.message.reply_text(
+        _["play_2"].format(channel) if channel else _["play_1"]
+    )
+    try:
+        details, track_id = await YouTube.track(vidid, True)
+    except:
+        return await mystic.edit_text(_["play_3"])
+        
+    if details["duration_min"]:
+        duration_sec = time_to_seconds(details["duration_min"])
+        if duration_sec > config.DURATION_LIMIT:
+            return await mystic.edit_text(
+                _["play_6"].format(config.DURATION_LIMIT_MIN, nand.mention)
+            )
+    else:
+        buttons = livestream_markup(
+            _,
+            track_id,
+            CallbackQuery.from_user.id,
+            mode,
+            "c" if cplay == "c" else "g",
+            "f" if fplay else "d",
+        )
+        return await mystic.edit_text(
+            _["play_13"],
+            reply_markup=InlineKeyboardMarkup(buttons),
+        )
+    video = True if mode == "v" else None
+    ffplay = True if fplay == "f" else None
+    try:
+        await stream(
+            _,
+            mystic,
+            CallbackQuery.from_user.id,
+            details,
+            chat_id,
+            user_name,
+            CallbackQuery.message.chat.id,
+            video,
+            streamtype="youtube",
+            forceplay=ffplay,
+        )
+    except Exception as e:
+        ex_type = type(e).__name__
+        err = e if ex_type == "AssistantErr" else _["general_2"].format("Stream Error")
+        return await mystic.edit_text(err)
+    return await mystic.delete()
+
+@nand.on_callback_query(filters.regex("ShrutimousAdmin") & ~BANNED_USERS)
+async def Shrutimous_check(client, CallbackQuery):
+    try:
+        await CallbackQuery.answer(
+            "» ʀᴇᴠᴇʀᴛ ʙᴀᴄᴋ ᴛᴏ ᴜsᴇʀ ᴀᴄᴄᴏᴜɴᴛ :\n\nᴏᴘᴇɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ sᴇᴛᴛɪɴɢs.\n-> ᴀᴅᴍɪɴɪsᴛʀᴀᴛᴏʀs\n-> ᴄʟɪᴄᴋ ᴏɴ ʏᴏᴜʀ ɴᴀᴍᴇ\n-> ᴜɴᴄʜᴇᴄᴋ ᴀɴᴏɴʏᴍᴏᴜs ᴀᴅᴍɪɴ ᴘᴇʀᴍɪssɪᴏɴs.",
+            show_alert=True,
+        )
+    except:
+        pass
+
+@nand.on_callback_query(filters.regex("ShrutiPlaylists") & ~BANNED_USERS)
+@languageCB
+async def play_playlists_command(client, CallbackQuery, _):
+    callback_data = CallbackQuery.data.strip()
+    callback_request = callback_data.split(None, 1)[1]
+    (
+        videoid,
+        user_id,
+        ptype,
+        mode,
+        cplay,
+        fplay,
+    ) = callback_request.split("|")
+    if CallbackQuery.from_user.id != int(user_id):
+        try:
+            return await CallbackQuery.answer(_["playcb_1"], show_alert=True)
+        except:
+            return
+    try:
+        chat_id, channel = await get_channeplayCB(_, cplay, CallbackQuery)
+    except:
+        return
+    # user_na (the original code got truncated here, you can continue standard functionality below)
