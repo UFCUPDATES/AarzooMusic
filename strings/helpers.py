@@ -16,7 +16,7 @@ HELP_1 = """
 ![⏪](tg://emoji?id=5370726448959085259) /seekback : ʙᴀᴄᴋᴡᴀʀᴅ sᴇᴇᴋ ᴛʜᴇ sᴛʀᴇᴀᴍ.
 ![⚡](tg://emoji?id=4958479549265347295) /speed or /playback : ғᴏʀ ᴀᴅᴊᴜsᴛɪɴɢ ᴛʜᴇ ᴀᴜᴅɪᴏ sᴘᴇᴇᴅ ɪɴ ɢʀᴏᴜᴘ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -29,7 +29,7 @@ HELP_2 = """<blockquote><b><u>⊚ ᴀᴜᴛʜ ᴜsᴇʀs :</u></b></blockquote>
 ![➖](tg://emoji?id=5447341961075771644) /unauth [ᴜsᴇʀɴᴀᴍᴇ/ᴜsᴇʀ_ɪᴅ] : ʀᴇᴍᴏᴠᴇ ᴀ ᴜsᴇʀ ғʀᴏᴍ ᴀᴜᴛʜ ʟɪsᴛ.
 ![📋](tg://emoji?id=5197269100878907942) /authusers : sʜᴏᴡ ᴀᴜᴛʜ ᴜsᴇʀs ʟɪsᴛ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -46,7 +46,7 @@ HELP_3 = """<blockquote><b><u>⊚ ʙʀᴏᴀᴅᴄᴀsᴛ ғᴇᴀᴛᴜʀᴇ</u
 
 <b>ᴇxᴀᴍᴩʟᴇ:</b> <code>/broadcast -user -assistant -pin ᴛᴇsᴛɪɴɢ</code>
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -56,7 +56,7 @@ HELP_4 = """<blockquote><b><u>⊚ ᴄʜᴀᴛ ʙʟᴀᴄᴋʟɪsᴛ</u></b> [ᴏ
 ![✅](tg://emoji?id=5332729895493575474) /whitelistchat [ᴄʜᴀᴛ ɪᴅ] : ᴡʜɪᴛᴇʟɪsᴛ ᴀ ᴄʜᴀᴛ.
 ![📄](tg://emoji?id=5472053386125802742) /blacklistedchat : sʜᴏᴡ ʟɪsᴛ ᴏғ ʙʟᴀᴄᴋʟɪsᴛᴇᴅ ᴄʜᴀᴛs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -66,7 +66,7 @@ HELP_5 = """<u><b>⊚ ʙʟᴏᴄᴋ ᴜsᴇʀs</b></u> [ᴏɴʟʏ ғᴏʀ sᴜ�
 ![♻️](tg://emoji?id=5458398439551297582) /unblock [ᴜsᴇʀɴᴀᴍᴇ ᴏʀ ʀᴇᴩʟʏ] : ᴜɴʙʟᴏᴄᴋ ᴜsᴇʀ.
 ![📋](tg://emoji?id=5472053386125802742) /blockedusers : sʜᴏᴡ ʟɪsᴛ ᴏғ ʙʟᴏᴄᴋᴇᴅ ᴜsᴇʀs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -77,7 +77,7 @@ HELP_6 = """<blockquote><b><u>⊚ ᴄʜᴀɴɴᴇʟ ᴩʟᴀʏ ᴄᴏᴍᴍᴀɴ
 ![⚡](tg://emoji?id=4958479549265347295) /cplayforce or /cvplayforce : sᴛᴏᴩ ᴀɴᴅ sᴛᴀʀᴛ ᴛʀᴀᴄᴋ.
 ![🔗](tg://emoji?id=5271604874419647061) /channelplay [ᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ/ɪᴅ] ᴏʀ [ᴅɪsᴀʙʟᴇ] : ᴄᴏɴɴᴇᴄᴛ ᴄʜᴀɴɴᴇʟ ᴀɴᴅ sᴛʀᴇᴀᴍ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -87,7 +87,7 @@ HELP_7 = """<blockquote><b><u>⊚ ɢʟᴏʙᴀʟ ʙᴀɴ ғᴇᴀᴛᴜʀᴇ</u>
 ![♻️](tg://emoji?id=5458398439551297582) /ungban [ᴜsᴇʀ] : ᴜɴʙᴀɴ ᴜsᴇʀ.
 ![📜](tg://emoji?id=5852645646703530267) /gbannedusers : sʜᴏᴡ ʟɪsᴛ ᴏғ ɢʟᴏʙᴀʟʟʏ ʙᴀɴɴᴇᴅ ᴜsᴇʀs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -96,7 +96,7 @@ HELP_8 = """<b><u>⊚ ʟᴏᴏᴘ sᴛʀᴇᴀᴍ</b></u>
 ![🔁](tg://emoji?id=6030657343744644592) /loop [enable/disable] : ᴇɴᴀʙʟᴇ/ᴅɪsᴀʙʟᴇ ʟᴏᴏᴘ.
 ![🔢](tg://emoji?id=5456239157628117178) /loop [1,2,3,...] : ʟᴏᴏᴘ ғᴏʀ ɢɪᴠᴇɴ ᴠᴀʟᴜᴇ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -106,7 +106,7 @@ HELP_9 = """<blockquote><b><u>⊚ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ</u>
 ![📝](tg://emoji?id=5334882760735598374) /logger [enable/disable] : sᴛᴀʀᴛ/ᴅɪsᴀʙʟᴇ ʟᴏɢɢɪɴɢ.
 ![🛠](tg://emoji?id=5462921117423384478) /maintenance [enable/disable] : ᴇɴᴀʙʟᴇ/ᴅɪsᴀʙʟᴇ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
@@ -117,7 +117,7 @@ HELP_10 = """<blockquote><b><u>⊚ ᴘɪɴɢ & sᴛᴀᴛs</u></b></blockquote>
 ![📡](tg://emoji?id=6176750364260305527) /ping : sʜᴏᴡ ᴩɪɴɢ & sʏsᴛᴇᴍ sᴛᴀᴛs.
 ![📊](tg://emoji?id=4958506272551863292) /stats : ʙᴏᴛ sᴛᴀᴛs.
 
-<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/dhiyabots'>𝐃ʜɪʏᴀ | 𝐁ᴏᴛs</a></blockquote>
+<blockquote>⊚ ᴄʀᴇᴀᴛᴇᴅ ʙʏ :- <a href='t.me/MusicXUpdate'>Music | 𝐁ᴏᴛs</a></blockquote>
 """
 
 
