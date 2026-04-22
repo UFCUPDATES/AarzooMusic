@@ -42,7 +42,7 @@ def private_panel(_):
             InlineKeyboardButton(
                 text=_["S_B_5"],
                 style=ButtonStyle.PRIMARY,
-                url="https://t.me/Rubesh_official_18",
+                url="https://t.me/Ronakgupta321",
                 icon_custom_emoji_id=6084365261241061658   # ❗ Your emoji ID
             ),
             InlineKeyboardButton(
